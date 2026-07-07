@@ -1,0 +1,22 @@
+# 실행 대시보드 레이아웃
+
+## 화면 구성
+- Header
+- Sidebar filter
+- KPI cards
+- Forecast vs actual chart
+- MPS chart
+- KPI trend chart
+- Exception panel
+- Change history table
+
+## 레이아웃 우선순위
+1. KPI 카드
+2. 예외 경보
+3. 추이 차트
+4. 상세 테이블
+
+## 반응형 규칙
+- Desktop: 4열 KPI
+- Tablet: 2열 KPI
+- Mobile: 세로 스택

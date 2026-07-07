@@ -1,0 +1,22 @@
+# 최종 체크리스트
+
+## 구조
+- [ ] pages 분리
+- [ ] components 분리
+- [ ] services 분리
+- [ ] data 분리
+
+## 기능
+- [ ] KPI 카드
+- [ ] Forecast chart
+- [ ] MPS chart
+- [ ] MES Portal Dashboard Link
+- [ ] QMS Portal Dashboard Link
+- [ ] KPI trend
+- [ ] Exception panel
+
+## 운영
+- [ ] 캐시 적용
+- [ ] 자동 갱신
+- [ ] 에러 처리
+- [ ] 배포 설정

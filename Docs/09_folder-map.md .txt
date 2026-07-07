@@ -1,0 +1,25 @@
+# 폴더 맵
+
+## 루트
+- app.py
+- requirements.txt
+- README.md
+
+## pages
+- 멀티페이지 화면
+
+## src/components
+- KPI 카드
+- 차트
+- 필터
+- 경보
+
+## src/services
+- API client
+- KPI service
+- Alert service
+
+## src/data
+- 데이터 로더
+- 변환 로직
+- 스키마

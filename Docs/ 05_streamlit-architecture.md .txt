@@ -1,0 +1,19 @@
+# Streamlit 아키텍처
+
+## 디렉터리 원칙
+- app.py를 진입점으로 사용
+- pages/에 화면 분리
+- src/components에 공통 UI
+- src/services에 외부 연동
+- src/data에 데이터 처리
+
+## 핵심 파일
+- app.py
+- pages/01_home.py
+- pages/02_demand_forecast.py
+- pages/03_mps_monitoring.py
+- pages/04_mes_monitoring.py
+- pages/05_qms_monitoring.py
+- pages/06_kpi_tracking.py
+- pages/07_exceptions.py
+- pages/08_mdm.py

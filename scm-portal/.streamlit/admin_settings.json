@@ -1,0 +1,14 @@
+{
+  "bullwhip_danger": 2.0,
+  "bullwhip_warning": 1.5,
+  "forecast_accuracy_danger": 80.0,
+  "forecast_accuracy_warning": 90.0,
+  "mps_adherence_danger": 90.0,
+  "mps_adherence_warning": 95.0,
+  "mps_variance_danger": 15.0,
+  "mps_variance_warning": 10.0,
+  "on_time_danger": 90.0,
+  "on_time_target": 95.0,
+  "order_gap_danger": 20.0,
+  "order_gap_warning": 10.0
+}
