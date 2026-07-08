@@ -1,0 +1,47 @@
+name: Streamlit CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scm-portal/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r scm-portal/requirements.txt
+
+      - name: Run unit tests
+        working-directory: scm-portal
+        run: python -m unittest discover -s tests -v
+
+      - name: Compile app
+        run: python -m compileall scm-portal/app.py scm-portal/pages scm-portal/src scm-portal/tests
+
+      - name: Streamlit health check
+        run: |
+          streamlit run scm-portal/app.py --server.headless true --server.port 8501 &
+          APP_PID=$!
+          for i in {1..30}; do
+            if curl -fsS http://localhost:8501/_stcore/health; then
+              kill "$APP_PID"
+              exit 0
+            fi
+            sleep 1
+          done
+          kill "$APP_PID"
+          exit 1
