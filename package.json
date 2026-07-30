@@ -1,0 +1,13 @@
+{
+  "name": "ax-scm",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @ax/scm-api test",
+    "dev:api": "pnpm --filter @ax/scm-api start:dev",
+    "dev:web": "pnpm --filter @ax/scm-web dev"
+  }
+}

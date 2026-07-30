@@ -1,0 +1,19 @@
+services:
+  scm-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${SCM_DB_NAME:-ax_scm}
+      POSTGRES_USER: ${SCM_DB_USER:-scm_user}
+      POSTGRES_PASSWORD: ${SCM_DB_PASSWORD:?SCM_DB_PASSWORD must be set}
+    ports:
+      - "${SCM_DB_PORT:-5434}:5432"
+    volumes:
+      - scm-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  scm-postgres-data:

@@ -1,0 +1,44 @@
+// SCM 수요예측과 공급계획의 도메인 저장 모델을 정의한다.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["scm"]
+}
+
+model DemandForecast {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyCode String   @map("company_code") @db.VarChar(10)
+  itemCode    String   @map("item_code") @db.VarChar(50)
+  bucketDate  DateTime @map("bucket_date") @db.Date
+  quantity    Decimal  @db.Decimal(18, 3)
+  version     Int      @default(1)
+  status      String   @default("DRAFT") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([companyCode, itemCode, bucketDate, version])
+  @@index([companyCode, bucketDate, status])
+  @@map("demand_forecasts")
+  @@schema("scm")
+}
+
+model SupplyPlan {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyCode String   @map("company_code") @db.VarChar(10)
+  itemCode    String   @map("item_code") @db.VarChar(50)
+  bucketDate  DateTime @map("bucket_date") @db.Date
+  quantity    Decimal  @db.Decimal(18, 3)
+  version     Int      @default(1)
+  status      String   @default("DRAFT") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([companyCode, itemCode, bucketDate, version])
+  @@index([companyCode, bucketDate, status])
+  @@map("supply_plans")
+  @@schema("scm")
+}
