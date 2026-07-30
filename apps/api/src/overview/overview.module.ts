@@ -2,6 +2,8 @@
 import { Module } from "@nestjs/common";
 import { OverviewController } from "./overview.controller";
 import { OverviewService } from "./overview.service";
+import { ViewsController } from "./views.controller";
+import { ViewsService } from "./views.service";
 
-@Module({ controllers: [OverviewController], providers: [OverviewService] })
+@Module({ controllers: [OverviewController, ViewsController], providers: [OverviewService, ViewsService], exports: [OverviewService] })
 export class OverviewModule {}

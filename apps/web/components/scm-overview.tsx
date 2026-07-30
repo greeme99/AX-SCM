@@ -34,12 +34,12 @@ export function ScmOverview() {
         <div className="portal-brand"><strong>SCM Portal</strong><span>SCM HQ</span></div>
         <div className="portal-tools"><span className="portal-search">⌕ 수요, 공급, 구매, 예외 검색</span><span>● SCM 관리자</span></div>
       </header>
-      <nav className="portal-nav" aria-label="SCM 업무 메뉴"><span>⌂</span><span>MY</span><span className="active">운영 개요</span><span>수요 계획</span><span>공급 계획</span><span>구매 관제</span><span>예외 관리</span><span>KPI 분석</span><span>관리 설정</span></nav>
+      <nav className="portal-nav" aria-label="SCM 업무 메뉴"><a href="/">⌂</a><a href="/">MY</a><a className="active" href="/">운영 개요</a><a href="/demand">수요 계획</a><a href="/supply">공급 계획</a><a href="/purchase">구매 관제</a><a href="/exceptions">예외 관리</a><a href="/kpis">KPI 분석</a><a href="/administration">관리 설정</a></nav>
       <div className="workspace">
         <aside className="sidebar">
           <div className="sidebar-title"><strong>SCM</strong><small>수요·공급계획 운영</small></div>
-          <section><h2>계획 운영</h2><span>• 운영 개요</span><span>• 수요 예측</span><span>• 공급 계획</span></section>
-          <section><h2>관제·분석</h2><span>• 구매 관제</span><span>• 예외 관리</span><span>• KPI 추적</span></section>
+          <section><h2>계획 운영</h2><a href="/">• 운영 개요</a><a href="/demand">• 수요 예측</a><a href="/supply">• 공급 계획</a></section>
+          <section><h2>관제·분석</h2><a href="/purchase">• 구매 관제</a><a href="/exceptions">• 예외 관리</a><a href="/kpis">• KPI 추적</a></section>
           <section><h2>연계 상태</h2><span>• ERP 구매 소비</span><span>• PP/MRP 계획 전달</span></section>
         </aside>
         <section className="content">

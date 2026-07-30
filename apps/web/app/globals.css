@@ -10,7 +10,7 @@ body { margin: 0; }
 .portal-tools { gap: 1rem; color: #c9d3e8; font-size: .85rem; }
 .portal-search { min-width: 290px; border: 1px solid #263968; border-radius: 5px; padding: .65rem .85rem; background: #182653; color: #aebbd6; }
 .portal-nav { min-height: 52px; gap: .1rem; overflow-x: auto; padding: 0 .35rem; background: #1b2a57; color: #c4cde0; white-space: nowrap; }
-.portal-nav span { height: 52px; display: grid; place-items: center; padding: 0 1rem; font-weight: 700; }
+.portal-nav span, .portal-nav a { height: 52px; display: grid; place-items: center; padding: 0 1rem; color: inherit; font-weight: 700; text-decoration: none; }
 .portal-nav .active { background: #1e7ddd; color: white; }
 .workspace { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 112px); }
 .sidebar { background: white; border-right: 1px solid #dbe4f0; }
@@ -18,7 +18,8 @@ body { margin: 0; }
 .sidebar-title small { color: #bfcae3; }
 .sidebar section { padding: 1rem 1.1rem; border-bottom: 1px solid #e6ecf4; }
 .sidebar h2 { margin: 0 0 .6rem; color: #738198; font-size: .74rem; }
-.sidebar span { display: block; padding: .32rem 0; color: #45546b; font-size: .87rem; }
+.sidebar span, .sidebar a { display: block; padding: .32rem 0; color: #45546b; font-size: .87rem; text-decoration: none; }
+.sidebar a:hover { color: #1e7ddd; }
 .content { padding: 1.7rem; }
 .page-heading { justify-content: space-between; gap: 1rem; margin-bottom: 1.35rem; }
 .page-heading p { margin: 0 0 .25rem; color: #1e7ddd; font-size: .74rem; font-weight: 800; letter-spacing: .08em; }
@@ -36,5 +37,6 @@ body { margin: 0; }
 .trend-bars { height: 245px; display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: .35rem; padding: 1rem .2rem 0; }.trend-day { min-width: 22px; display: grid; gap: .4rem; text-align: center; }.bar-set { height: 205px; display: flex; align-items: end; justify-content: center; gap: 2px; }.bar-set i, .legend i { display: block; width: 28%; border-radius: 3px 3px 0 0; }.bar-set .demand, .legend .demand { background: #377eea; }.bar-set .plan, .legend .plan { background: #f0a125; }.bar-set .shipment, .legend .shipment { background: #1fbd72; }.trend-day small { color: #77859b; font-size: .67rem; }.legend { gap: 1rem; margin-top: .8rem; color: #617087; font-size: .78rem; }.legend span { display: flex; gap: .3rem; align-items: center; }.legend i { width: 9px; height: 9px; border-radius: 2px; }
 .alert-list { display: grid; gap: .7rem; padding-top: .9rem; }.alert { display: grid; grid-template-columns: auto 1fr; gap: .65rem; border-left: 3px solid #7a8a9f; padding: .55rem .1rem .55rem .7rem; }.alert b { height: fit-content; border-radius: 4px; padding: .2rem .35rem; background: #edf1f6; color: #4f6077; font-size: .7rem; }.alert div { display: grid; gap: .2rem; }.alert strong { font-size: .86rem; }.alert span, .alert small { color: #6d7c91; font-size: .78rem; }.alert.critical { border-color: #dc4255; }.alert.warning { border-color: #ec9819; }.alert.critical b { background: #ffeaed; color: #c72f45; }.alert.warning b { background: #fff3dc; color: #b56f06; }
 .loading-box, .error-box { margin-top: 1rem; padding: 1rem; }.error-box { border-color: #f3a6ae; background: #fff0f1; color: #b62539; }.source-note { color: #79879a; font-size: .76rem; }
+.section-stack { display: grid; gap: 1rem; margin-top: 1rem; }.compact { margin-bottom: 1rem; }.data-panel .panel-title { align-items: flex-start; }.data-panel .panel-title p { margin: .25rem 0 0; color: #738198; font-size: .82rem; }.table-wrap { overflow-x: auto; padding-top: .75rem; }table { width: 100%; border-collapse: collapse; font-size: .83rem; }th, td { border-bottom: 1px solid #e5ebf3; padding: .7rem .6rem; text-align: left; white-space: nowrap; }th { color: #627189; font-size: .75rem; }td { color: #34445c; }
 @media (max-width: 980px) { .portal-search { display: none; }.workspace { grid-template-columns: 1fr; }.sidebar { display: none; }.kpi-grid { grid-template-columns: repeat(2, 1fr); }.dashboard-grid { grid-template-columns: 1fr; } }
 @media (max-width: 620px) { .portal-header { padding: 0 1rem; }.portal-tools { font-size: .72rem; }.content { padding: 1rem; }.page-heading { align-items: flex-start; flex-direction: column; }.kpi-grid { grid-template-columns: 1fr; } }

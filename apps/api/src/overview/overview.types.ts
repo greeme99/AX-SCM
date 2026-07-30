@@ -27,3 +27,22 @@ export type Alert = {
   owner: string;
   priorityScore: number;
 };
+
+export type ViewKey = "demand" | "supply" | "purchase" | "exceptions" | "kpis" | "administration";
+
+export type ViewSection = {
+  title: string;
+  description: string;
+  columns: string[];
+  rows: string[][];
+};
+
+export type ViewModel = {
+  key: ViewKey;
+  title: string;
+  description: string;
+  kpis: Kpi[];
+  sections: ViewSection[];
+  alerts: Alert[];
+  note: string;
+};
