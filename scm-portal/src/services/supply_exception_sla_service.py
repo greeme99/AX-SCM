@@ -1,12 +1,12 @@
 from datetime import datetime
 
 
-SLA_HOURS = {
-    "Critical": 24,
-    "Warning": 72,
-    "Info": 120,
+DEFAULT_SLA_POLICY = {
+    "Critical": 24.0,
+    "Warning": 72.0,
+    "Info": 120.0,
+    "near_due_ratio": 0.8,
 }
-NEAR_DUE_RATIO = 0.8
 SLA_STATUS_OPTIONS = ["전체", "정상", "SLA 임박", "SLA 초과", "완료"]
 
 
@@ -14,15 +14,17 @@ def apply_supply_exception_sla(
     exceptions: list[dict],
     history: list[dict] | None = None,
     now: datetime | None = None,
+    sla_policy: dict[str, float] | None = None,
 ) -> list[dict]:
     now = now or datetime.now()
+    policy = _normalize_sla_policy(sla_policy)
     first_seen = _first_seen_by_exception(history or [])
     enriched = []
 
     for item in exceptions:
         next_item = item.copy()
         status = next_item.get("status", "미확인")
-        sla_hours = SLA_HOURS.get(next_item.get("level", "Info"), SLA_HOURS["Info"])
+        sla_hours = policy.get(next_item.get("level", "Info"), policy["Info"])
         started_at = first_seen.get(next_item["id"]) or _parse_datetime(next_item.get("date"))
         age_hours = _elapsed_hours(started_at, now)
 
@@ -31,7 +33,7 @@ def apply_supply_exception_sla(
         elif age_hours >= sla_hours:
             sla_status = "SLA 초과"
             next_item["priority_score"] = float(next_item["priority_score"]) + 30
-        elif age_hours >= sla_hours * NEAR_DUE_RATIO:
+        elif age_hours >= sla_hours * policy["near_due_ratio"]:
             sla_status = "SLA 임박"
             next_item["priority_score"] = float(next_item["priority_score"]) + 15
         else:
@@ -61,6 +63,23 @@ def summarize_supply_exception_sla(exceptions: list[dict]) -> dict[str, float | 
         "normal": sum(1 for item in open_items if item.get("sla_status") == "정상"),
         "avg_open_age_hours": avg_open_age,
     }
+
+
+def _normalize_sla_policy(sla_policy: dict[str, float] | None) -> dict[str, float]:
+    policy = DEFAULT_SLA_POLICY.copy()
+    if sla_policy:
+        for key in ["Critical", "Warning", "Info", "near_due_ratio"]:
+            if key not in sla_policy:
+                continue
+            try:
+                value = float(sla_policy[key])
+            except (TypeError, ValueError):
+                continue
+            if key == "near_due_ratio":
+                policy[key] = max(0.1, min(1.0, value))
+            else:
+                policy[key] = max(1.0, value)
+    return policy
 
 
 def _first_seen_by_exception(history: list[dict]) -> dict[str, datetime]:

@@ -17,6 +17,10 @@ DEFAULT_SETTINGS = {
     "on_time_danger": 90.0,
     "bullwhip_warning": 1.5,
     "bullwhip_danger": 2.0,
+    "supply_sla_critical_hours": 24.0,
+    "supply_sla_warning_hours": 72.0,
+    "supply_sla_info_hours": 120.0,
+    "supply_sla_near_due_pct": 80.0,
 }
 
 
@@ -45,6 +49,18 @@ def update_settings(values: dict[str, float]) -> None:
 def reset_settings() -> None:
     st.session_state["admin_settings"] = DEFAULT_SETTINGS.copy()
     _save_settings(st.session_state["admin_settings"])
+
+
+def get_supply_exception_sla_policy(settings: dict[str, float] | None = None) -> dict[str, float]:
+    values = DEFAULT_SETTINGS.copy()
+    if settings:
+        values.update(settings)
+    return {
+        "Critical": max(1.0, float(values["supply_sla_critical_hours"])),
+        "Warning": max(1.0, float(values["supply_sla_warning_hours"])),
+        "Info": max(1.0, float(values["supply_sla_info_hours"])),
+        "near_due_ratio": max(0.1, min(1.0, float(values["supply_sla_near_due_pct"]) / 100)),
+    }
 
 
 def _load_settings() -> dict[str, float]:

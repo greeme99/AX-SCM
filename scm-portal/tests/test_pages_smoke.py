@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
@@ -19,6 +20,7 @@ PAGE_PATHS = [
     "pages/13_purchase_control.py",
     "pages/14_strategy_portfolio.py",
     "pages/15_action_tracking.py",
+    "pages/16_operational_audit_log.py",
 ]
 
 
@@ -29,6 +31,27 @@ class PagesSmokeTest(unittest.TestCase):
                 app = AppTest.from_file(path)
                 app.run(timeout=30)
                 self.assertFalse(app.exception, list(app.exception))
+
+    def test_shared_top_brand_bar_is_not_rendered(self):
+        app = AppTest.from_file("pages/02_demand_forecast.py")
+        app.run(timeout=30)
+        self.assertFalse(app.exception, list(app.exception))
+        body = str(app)
+        self.assertNotIn("Intermediate SCM Operations", body)
+        self.assertNotIn("Search product, customer, KPI, exception", body)
+        self.assertNotIn("app-topbar", body)
+
+
+    def test_sidebar_brand_uses_ax_scm_portal_name(self):
+        filters_source = Path("src/components/filters.py").read_text(encoding="utf-8")
+        layout_source = Path("src/components/layout.py").read_text(encoding="utf-8")
+        self.assertIn("AX-SCM Portal", filters_source)
+        self.assertIn('<div class="side-logo">AX</div>', filters_source)
+        self.assertIn("margin-top: -3.15rem", layout_source)
+        self.assertIn("min-height: 2.15rem", layout_source)
+        self.assertNotIn("Control Tower MVP", filters_source)
+        self.assertNotIn("side-subtitle", filters_source)
+
 
 
 if __name__ == "__main__":

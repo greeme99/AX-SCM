@@ -16,6 +16,7 @@ from src.components.supply_exceptions import (
 from src.data.context import prepare_dashboard_context
 from src.data.v2_source import load_v2_scm_data
 from src.services.alert_service import filter_alerts, get_alerts
+from src.services.settings_service import get_settings, get_supply_exception_sla_policy
 from src.services.issue_risk_service import (
     enrich_issue_risk_board,
     filter_issue_risk_board,
@@ -136,7 +137,11 @@ if schema_report.is_valid:
     sla_status = st.selectbox("공급계획 SLA 상태", SLA_STATUS_OPTIONS)
     supply_impact = build_supply_impact(df, demand_change_pct=10, demand_adjust_rate_pct=60, plan_reflect_rate_pct=70)
     supply_exceptions = apply_supply_exception_statuses(analyze_supply_exceptions(supply_impact.impact_df))
-    supply_exceptions = apply_supply_exception_sla(supply_exceptions, history=get_supply_exception_history())
+    supply_exceptions = apply_supply_exception_sla(
+        supply_exceptions,
+        history=get_supply_exception_history(),
+        sla_policy=get_supply_exception_sla_policy(get_settings()),
+    )
     supply_exceptions = filter_supply_exceptions(supply_exceptions, severity=filters["severity"])
     supply_exceptions = filter_supply_exception_status(supply_exceptions, status=status)
     supply_exceptions = filter_supply_exception_sla(supply_exceptions, sla_status=sla_status)

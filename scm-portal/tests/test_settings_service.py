@@ -20,6 +20,22 @@ class SettingsServiceTest(unittest.TestCase):
             self.assertEqual(loaded["mps_variance_danger"], settings_service.DEFAULT_SETTINGS["mps_variance_danger"])
         settings_service.SETTINGS_PATH = original_path
 
+
+    def test_supply_exception_sla_policy_uses_admin_settings(self):
+        policy = settings_service.get_supply_exception_sla_policy(
+            {
+                "supply_sla_critical_hours": 12,
+                "supply_sla_warning_hours": 48,
+                "supply_sla_info_hours": 96,
+                "supply_sla_near_due_pct": 75,
+            }
+        )
+
+        self.assertEqual(policy["Critical"], 12.0)
+        self.assertEqual(policy["Warning"], 48.0)
+        self.assertEqual(policy["Info"], 96.0)
+        self.assertEqual(policy["near_due_ratio"], 0.75)
+
     def test_invalid_settings_file_falls_back_to_defaults(self):
         original_path = settings_service.SETTINGS_PATH
         with tempfile.TemporaryDirectory() as temp_dir:

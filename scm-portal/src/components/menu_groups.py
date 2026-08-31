@@ -7,7 +7,7 @@ def render_scm_menu_groups() -> None:
             "title": "SCM 관제",
             "badge": "Control",
             "desc": "수요, 공급, 재고, 구매 리스크와 조치 현황을 하나의 흐름으로 확인합니다.",
-            "items": ["관제 종합", "SCM 이슈/리스크", "조치 추적"],
+            "items": ["관제 종합", "SCM 이슈/리스크", "조치 추적", "운영 감사 로그"],
         },
         {
             "title": "수요계획",

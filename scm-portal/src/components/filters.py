@@ -8,11 +8,8 @@ def render_data_source_selector():
     with st.sidebar:
         st.markdown(
             '<div class="side-brand">'
-            '<div class="side-logo">SCM</div>'
-            '<div>'
-            '<div class="side-title">SCM Portal</div>'
-            '<div class="side-subtitle">Control Tower MVP</div>'
-            '</div>'
+            '<div class="side-logo">AX</div>'
+            '<div class="side-title">AX-SCM Portal</div>'
             '</div>',
             unsafe_allow_html=True,
         )

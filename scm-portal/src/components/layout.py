@@ -243,6 +243,51 @@ def apply_portal_style() -> None:
             margin-bottom: 1.1rem;
         }
 
+        .scm-portal-header {
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: -1rem -1.5rem 0;
+            padding: 0 1.4rem;
+            background: #111b3d;
+            color: #ffffff;
+        }
+
+        .scm-portal-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .scm-portal-brand span {
+            border-radius: 4px;
+            background: #1976d2;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.04em;
+        }
+
+        .scm-portal-tools {
+            display: flex;
+            align-items: center;
+            gap: 1.35rem;
+            color: #c9d3e8;
+            font-size: 0.85rem;
+        }
+
+        .scm-portal-search {
+            min-width: 290px;
+            border: 1px solid #263968;
+            border-radius: 5px;
+            background: #182653;
+            padding: 0.65rem 0.85rem;
+            color: #aebbd6;
+        }
+
         .app-topbar {
             display: flex;
             align-items: center;
@@ -251,6 +296,14 @@ def apply_portal_style() -> None:
             padding: 1rem 1.1rem;
             border-bottom: 1px solid var(--line);
             background: rgba(255, 255, 255, 0.9);
+        }
+
+        .app-tabs-standalone {
+            min-height: 52px;
+            margin: 0 -1.5rem 0.8rem;
+            padding: 0.35rem 1rem;
+            background: #1b2a57;
+            border-bottom: 0;
         }
 
         .app-brand {
@@ -767,13 +820,18 @@ def apply_portal_style() -> None:
         .side-brand {
             display: flex;
             align-items: center;
-            gap: 0.55rem;
-            margin-bottom: 0.25rem;
+            gap: 0.6rem;
+            min-height: 2.15rem;
+            margin-top: -3.15rem;
+            margin-bottom: 1.05rem;
+            padding: 0.15rem 0 0.1rem;
+            position: relative;
+            z-index: 5;
         }
 
         .side-logo {
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             border-radius: 10px;
             display: grid;
             place-items: center;
@@ -786,7 +844,9 @@ def apply_portal_style() -> None:
         .side-title {
             color: var(--text);
             font-weight: 850;
-            font-size: 0.95rem;
+            font-size: 0.98rem;
+            line-height: 1.1;
+            white-space: nowrap;
         }
 
         .side-subtitle {
@@ -883,6 +943,16 @@ def apply_portal_style() -> None:
             .app-actions {
                 display: none;
             }
+
+            .scm-portal-header {
+                margin-left: -1rem;
+                margin-right: -1rem;
+                padding: 0 1rem;
+            }
+
+            .scm-portal-search {
+                display: none;
+            }
         }
 
         </style>
@@ -892,29 +962,15 @@ def apply_portal_style() -> None:
 
 def render_portal_header(active: str = "운영 개요") -> None:
     st.markdown(
-        f"""
-        <div class="app-shell">
-            <div class="app-topbar">
-                <div class="app-brand">
-                    <div class="app-logo">SCM</div>
-                    <div>
-                        <div class="app-brand-title">{APP_TITLE}</div>
-                        <div class="app-brand-sub">Intermediate SCM Operations</div>
-                    </div>
-                </div>
-                <div class="app-search">Search product, customer, KPI, exception...</div>
-                <div class="app-actions">
-                    <span class="app-pill">중급</span>
-                    <span class="app-pill">Live</span>
-                    <span class="app-pill">Admin</span>
-                </div>
-            </div>
-            <div class="app-tabs"></div>
-        </div>
+        """
+        <header class="scm-portal-header">
+            <div class="scm-portal-brand">SCM Portal <span>SCM HQ</span></div>
+            <div class="scm-portal-tools"><span class="scm-portal-search">⌕ 수요, 공급, 구매, 예외 검색</span><span>● SCM 관리자</span></div>
+        </header>
         """,
         unsafe_allow_html=True,
     )
-    st.markdown('<div class="app-tabs">', unsafe_allow_html=True)
+    st.markdown('<div class="app-tabs app-tabs-standalone">', unsafe_allow_html=True)
     columns = st.columns([1 for _ in TOP_NAV_ITEMS])
     for column, (label, page) in zip(columns, TOP_NAV_ITEMS):
         with column:

@@ -1,6 +1,84 @@
 import pandas as pd
 
 
+
+CLOSED_ACTION_STATUSES = {"Resolved", "Closed", "완료", "종료"}
+CRITICAL_LEVELS = {"Critical", "High", "위험"}
+WARNING_LEVELS = {"Warning", "Medium", "주의"}
+BLOCKED_ACTION_STATUSES = {"Blocked", "지연", "보류"}
+
+
+def build_eis_brief(control: dict, kpis: dict, risk_rows: list[dict], action_rows: list[dict]) -> dict:
+    critical_count = sum(1 for row in risk_rows if str(row.get("level", "")) in CRITICAL_LEVELS)
+    warning_count = sum(1 for row in risk_rows if str(row.get("level", "")) in WARNING_LEVELS)
+    open_actions = [row for row in action_rows if str(row.get("status", "")) not in CLOSED_ACTION_STATUSES]
+    blocked_actions = [row for row in open_actions if str(row.get("status", "")) in BLOCKED_ACTION_STATUSES]
+    purchase_risk = int(control.get("purchase", {}).get("purchase_risk_count", 0))
+    shortage_risk = float(control.get("inventory", {}).get("shortage_risk", 0))
+    open_issues = int(control.get("issues", {}).get("open_issues", 0))
+    decision_count = critical_count + len(blocked_actions) + int(purchase_risk > 0) + int(shortage_risk > 0)
+    health_score = _clamp(
+        100
+        - critical_count * 10
+        - warning_count * 4
+        - len(open_actions) * 1.5
+        - len(blocked_actions) * 6
+        - min(purchase_risk, 10) * 2,
+        0,
+        100,
+    )
+    top_risk = risk_rows[0] if risk_rows else {}
+    return {
+        "health_score": round(health_score, 1),
+        "health_label": _health_label(health_score),
+        "critical_risks": critical_count,
+        "warning_risks": warning_count,
+        "open_actions": len(open_actions),
+        "blocked_actions": len(blocked_actions),
+        "decision_count": decision_count,
+        "open_issues": open_issues,
+        "top_focus": top_risk.get("issue", "특이 리스크 없음"),
+        "top_owner": top_risk.get("owner", control.get("issues", {}).get("top_owner", "SCM 운영")),
+        "top_target": top_risk.get("target", "전체"),
+        "purchase_risk_count": purchase_risk,
+        "shortage_risk": shortage_risk,
+        "forecast_accuracy": kpis.get("forecast_accuracy", "-"),
+        "mps_adherence": kpis.get("mps_adherence", "-"),
+    }
+
+
+def build_eis_decision_rows(risk_rows: list[dict], action_rows: list[dict], limit: int = 8) -> list[dict]:
+    decisions = []
+    for row in risk_rows:
+        decisions.append(
+            {
+                "urgency": _urgency(row.get("level", ""), row.get("status", "")),
+                "area": row.get("type", "SCM"),
+                "owner": row.get("owner", "SCM 운영"),
+                "target": row.get("target", "-"),
+                "signal": row.get("issue", ""),
+                "decision": row.get("action", "담당자 후속 조치 확인"),
+                "status": row.get("status", "미확인"),
+                "priority": float(pd.to_numeric(row.get("priority", 0), errors="coerce") or 0),
+            }
+        )
+    for row in action_rows:
+        if str(row.get("status", "")) in CLOSED_ACTION_STATUSES:
+            continue
+        decisions.append(
+            {
+                "urgency": _urgency("Warning", row.get("status", "")),
+                "area": row.get("source", "조치"),
+                "owner": row.get("owner", "SCM 운영"),
+                "target": row.get("target", "-"),
+                "signal": "오픈 조치 follow-up",
+                "decision": row.get("task", "다음 조치 확인"),
+                "status": row.get("status", "미확인"),
+                "priority": float(pd.to_numeric(row.get("priority", 0), errors="coerce") or 0),
+            }
+        )
+    return sorted(decisions, key=lambda item: (_urgency_rank(item["urgency"]), item["priority"]), reverse=True)[:limit]
+
 def summarize_control_tower(df: pd.DataFrame, alerts: list[dict], v2_data=None) -> dict:
     inventory = summarize_inventory_kpis(df, getattr(v2_data, "inventory", None))
     issue_summary = summarize_issue_board(alerts, inventory)
@@ -225,6 +303,40 @@ def build_v2_risk_rows(issues_df: pd.DataFrame, purchase_alerts: pd.DataFrame | 
     return sorted(rows, key=lambda item: item["priority"], reverse=True)[:limit]
 
 
+
+def build_supply_exception_risk_rows(exceptions: list[dict], limit: int = 12) -> list[dict]:
+    rows = []
+    for item in exceptions:
+        sla_status = item.get("sla_status", "-")
+        level = item.get("level", "Info")
+        if sla_status == "SLA 초과":
+            level = "Critical"
+        elif sla_status == "SLA 임박" and str(level) not in CRITICAL_LEVELS:
+            level = "Warning"
+        rows.append(
+            {
+                "type": "공급계획",
+                "level": level,
+                "owner": item.get("owner", "생산계획"),
+                "target": item.get("product_name", item.get("product", "-")),
+                "issue": f"{item.get('cause', '공급계획 예외')} / {sla_status}",
+                "action": item.get("action", "MPS/출고 영향 확인"),
+                "priority": float(pd.to_numeric(item.get("priority_score", 0), errors="coerce") or 0),
+                "status": item.get("status", "미확인"),
+                "sla_status": sla_status,
+                "age_hours": item.get("age_hours", 0),
+                "sla_hours": item.get("sla_hours", 0),
+            }
+        )
+    return sorted(rows, key=lambda row: row["priority"], reverse=True)[:limit]
+
+
+def merge_control_risk_rows(*groups: list[dict], limit: int = 12) -> list[dict]:
+    rows = []
+    for group in groups:
+        rows.extend(group)
+    return sorted(rows, key=lambda row: float(pd.to_numeric(row.get("priority", 0), errors="coerce") or 0), reverse=True)[:limit]
+
 def build_control_action_rows(risk_rows: list[dict], v2_data=None) -> list[dict]:
     if v2_data is not None and not getattr(v2_data, "actions", pd.DataFrame()).empty:
         return build_v2_action_rows(v2_data.actions)
@@ -302,3 +414,29 @@ def _risk_priority(level: str, impact_qty) -> float:
     base = {"Critical": 100, "High": 90, "Warning": 70, "Medium": 60, "Low": 30}.get(str(level), 50)
     impact = float(pd.to_numeric(impact_qty, errors="coerce") or 0)
     return round(base + min(max(impact, 0) / 100, 20), 1)
+
+
+def _health_label(score: float) -> str:
+    if score >= 85:
+        return "정상"
+    if score >= 70:
+        return "주의"
+    return "집중관리"
+
+
+def _urgency(level: str, status: str) -> str:
+    if str(status) in BLOCKED_ACTION_STATUSES:
+        return "즉시 판단"
+    if str(level) in CRITICAL_LEVELS:
+        return "즉시 판단"
+    if str(level) in WARNING_LEVELS:
+        return "오늘 확인"
+    return "모니터링"
+
+
+def _urgency_rank(urgency: str) -> int:
+    return {"즉시 판단": 3, "오늘 확인": 2, "모니터링": 1}.get(str(urgency), 0)
+
+
+def _clamp(value: float, lower: float, upper: float) -> float:
+    return max(lower, min(upper, float(value)))

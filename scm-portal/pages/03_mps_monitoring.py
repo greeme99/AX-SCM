@@ -8,6 +8,7 @@ from src.components.supply_exceptions import render_supply_exception_summary, re
 from src.components.supply_impact_panel import render_supply_impact_panel
 from src.data.context import prepare_dashboard_context
 from src.services.kpi_service import get_kpi_summary
+from src.services.settings_service import get_settings, get_supply_exception_sla_policy
 from src.services.supply_exception_service import analyze_supply_exceptions
 from src.services.supply_exception_sla_service import apply_supply_exception_sla
 from src.services.supply_exception_state_service import apply_supply_exception_statuses, get_supply_exception_history
@@ -30,7 +31,11 @@ if schema_report.is_valid:
     impact_result = render_supply_impact_panel(df)
     render_mps_adjustment_recommendations(impact_result.impact_df)
     supply_exceptions = apply_supply_exception_statuses(analyze_supply_exceptions(impact_result.impact_df))
-    supply_exceptions = apply_supply_exception_sla(supply_exceptions, history=get_supply_exception_history())[:12]
+    supply_exceptions = apply_supply_exception_sla(
+        supply_exceptions,
+        history=get_supply_exception_history(),
+        sla_policy=get_supply_exception_sla_policy(get_settings()),
+    )[:12]
 
     st.subheader("공급계획 예외 원인 및 조치안")
     render_supply_exception_summary(supply_exceptions)

@@ -127,6 +127,35 @@ class SupplyExceptionServiceTest(unittest.TestCase):
         supply_exception_state_service.STATE_PATH = original_path
         supply_exception_state_service.HISTORY_PATH = original_history_path
 
+
+    def test_supply_exception_sla_uses_custom_admin_policy(self):
+        now = datetime(2026, 6, 23, 12, 0, 0)
+        exceptions = [
+            {
+                "id": "C001",
+                "level": "Critical",
+                "date": (now - timedelta(hours=13)).isoformat(),
+                "status": "미확인",
+                "priority_score": 100.0,
+            },
+            {
+                "id": "W001",
+                "level": "Warning",
+                "date": (now - timedelta(hours=37)).isoformat(),
+                "status": "조치중",
+                "priority_score": 60.0,
+            },
+        ]
+        policy = {"Critical": 12, "Warning": 48, "Info": 96, "near_due_ratio": 0.75}
+
+        enriched = apply_supply_exception_sla(exceptions, now=now, sla_policy=policy)
+        by_id = {item["id"]: item for item in enriched}
+
+        self.assertEqual(by_id["C001"]["sla_hours"], 12.0)
+        self.assertEqual(by_id["C001"]["sla_status"], "SLA 초과")
+        self.assertEqual(by_id["W001"]["sla_hours"], 48.0)
+        self.assertEqual(by_id["W001"]["sla_status"], "SLA 임박")
+
     def test_supply_exception_sla_marks_near_due_and_breached(self):
         now = datetime(2026, 6, 23, 12, 0, 0)
         exceptions = [

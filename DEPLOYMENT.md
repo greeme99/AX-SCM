@@ -1,4 +1,4 @@
-# SCM Portal Deployment
+# AX-SCM Deployment
 
 This repository is prepared for Streamlit Community Cloud deployment from GitHub.
 
@@ -25,7 +25,7 @@ If the custom URL is not available, Streamlit assigns a unique URL based on the 
 Run from the repository root:
 
 ```bash
-cd "/Users/greeme/Codex/SCM Portal"
+cd "/Users/greeme/Claude/workspace/AX-SCM"
 (cd scm-portal && .venv/bin/python -m unittest discover -s tests -v)
 scm-portal/.venv/bin/streamlit run scm-portal/app.py --server.port 8502
 ```

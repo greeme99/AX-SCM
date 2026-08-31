@@ -9,6 +9,7 @@ type ViewModel = { key: string; title: string; description: string; kpis: Kpi[];
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_SCM_API_URL ?? "http://localhost:4090/api/v1";
 const menu = [["/", "운영 개요"], ["/demand", "수요 계획"], ["/supply", "공급 계획"], ["/purchase", "구매 관제"], ["/exceptions", "예외 관리"], ["/kpis", "KPI 분석"], ["/administration", "관리 설정"]] as const;
+const areaTitle: Record<string, string> = { demand: "수요 계획", supply: "공급 계획", purchase: "구매 관제", exceptions: "예외 관리", kpis: "KPI 분석", administration: "관리 설정" };
 
 export function ScmArea({ area }: { area: string }) {
   const [view, setView] = useState<ViewModel | null>(null);
@@ -29,11 +30,13 @@ export function ScmArea({ area }: { area: string }) {
     return () => controller.abort();
   }, [area]);
 
+  const sidebarTitle = areaTitle[area] ?? "운영 개요";
+
   return <main className="portal-shell">
     <header className="portal-header"><div className="portal-brand"><strong>SCM Portal</strong><span>SCM HQ</span></div><div className="portal-tools"><span className="portal-search">⌕ 수요, 공급, 구매, 예외 검색</span><span>● SCM 관리자</span></div></header>
     <nav className="portal-nav" aria-label="SCM 업무 메뉴"><a href="/">⌂</a><a href="/">MY</a>{menu.map(([href, label]) => <a className={href === `/${area}` ? "active" : ""} href={href} key={href}>{label}</a>)}</nav>
     <div className="workspace">
-      <aside className="sidebar"><div className="sidebar-title"><strong>SCM</strong><small>수요·공급계획 운영</small></div><section><h2>계획 운영</h2><a href="/">• 운영 개요</a><a href="/demand">• 수요 예측</a><a href="/supply">• 공급 계획</a></section><section><h2>관제·분석</h2><a href="/purchase">• 구매 관제</a><a href="/exceptions">• 예외 관리</a><a href="/kpis">• KPI 추적</a></section><section><h2>운영 관리</h2><a href="/administration">• 관리 설정</a><span>• 감사 이력</span></section></aside>
+      <aside className="sidebar"><div className="sidebar-title"><strong>{sidebarTitle}</strong><small>3개 그룹 · 8개 메뉴</small></div><section><h2>계획 운영</h2><a href="/">• 운영 개요</a><a href="/demand">• 수요 예측</a><a href="/supply">• 공급 계획</a></section><section><h2>관제·분석</h2><a href="/purchase">• 구매 관제</a><a href="/exceptions">• 예외 관리</a><a href="/kpis">• KPI 추적</a></section><section><h2>운영 관리</h2><a href="/administration">• 관리 설정</a><span>• 감사 이력</span></section></aside>
       <section className="content">
         {!view && !error ? <div className="loading-box">{area} 화면 데이터를 불러오는 중입니다.</div> : null}
         {error ? <div className="error-box">{error}</div> : null}
