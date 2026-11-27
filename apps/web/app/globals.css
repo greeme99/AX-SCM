@@ -13,8 +13,10 @@ body { margin: 0; }
 .portal-tools { gap: 1rem; color: #c9d3e8; font-size: .85rem; }
 .portal-search { min-width: 290px; border: 1px solid #263968; border-radius: 5px; padding: .65rem .85rem; background: #182653; color: #aebbd6; }
 .portal-nav { min-height: 52px; gap: .1rem; overflow-x: auto; padding: 0 .35rem; background: #1b2a57; color: #c4cde0; white-space: nowrap; }
-.portal-nav span, .portal-nav a { height: 52px; display: grid; place-items: center; padding: 0 1rem; color: inherit; font-weight: 700; text-decoration: none; }
-.portal-nav .active { background: #1e7ddd; color: white; }
+.portal-nav span, .portal-nav a { height: 52px; display: grid; place-items: center; padding: 0 1rem; color: inherit; font-size: .9rem; font-weight: 700; text-decoration: none; transition: all .18s; }
+.portal-nav a:hover:not(.active):not(.portal-nav-divider) { background: #233770; color: #fff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+.portal-nav .active { background: #1976d2; color: white; box-shadow: 0 2px 8px rgba(25,118,210,0.4); }
+.portal-nav-divider { width: 1px; height: 18px; background: rgba(255,255,255,0.2); align-self: center; margin: 0 4px; padding: 0 !important; min-width: 1px !important; }
 .workspace { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 112px); }
 .sidebar { background: white; border-right: 1px solid #dbe4f0; }
 .sidebar-title { flex-direction: column; align-items: flex-start; gap: .2rem; padding: 1.3rem; background: #192957; color: white; }

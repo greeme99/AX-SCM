@@ -1,8 +1,6 @@
 packages:
   - apps/*
 
-# 네이티브 바이너리를 내려받는 postinstall 은 반드시 허용해야 한다.
-# (미허용 시 sharp / esbuild / prisma 가 플랫폼 바이너리를 받지 못해 런타임 실패)
 onlyBuiltDependencies:
   - '@nestjs/core'
   - '@prisma/client'
@@ -10,14 +8,11 @@ onlyBuiltDependencies:
   - esbuild
   - prisma
   - sharp
-
-# 2026-08-31 Windows 이행: 값이 'set this to true or false' 플레이스홀더로 남아 있어
-# pnpm 11 이 전체 빌드 스크립트를 무시했다. 명시적으로 true 로 확정한다.
 allowBuilds:
-  '@nestjs/core': true
-  '@prisma/client': true
-  '@prisma/engines': true
-  '@scarf/scarf': false
-  esbuild: true
-  prisma: true
-  sharp: true
+  '@nestjs/core': set this to true or false
+  '@prisma/client': set this to true or false
+  '@prisma/engines': set this to true or false
+  '@scarf/scarf': set this to true or false
+  esbuild: set this to true or false
+  prisma: set this to true or false
+  sharp: set this to true or false

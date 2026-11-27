@@ -33,8 +33,8 @@ export function ScmArea({ area }: { area: string }) {
   const sidebarTitle = areaTitle[area] ?? "운영 개요";
 
   return <main className="portal-shell">
-    <header className="portal-header"><div className="portal-brand"><strong>SCM Portal</strong><span>SCM HQ</span></div><div className="portal-tools"><span className="portal-search">⌕ 수요, 공급, 구매, 예외 검색</span><span>● SCM 관리자</span></div></header>
-    <nav className="portal-nav" aria-label="SCM 업무 메뉴"><a href="/">⌂</a><a href="/">MY</a>{menu.map(([href, label]) => <a className={href === `/${area}` ? "active" : ""} href={href} key={href}>{label}</a>)}</nav>
+    <header className="portal-header"><div className="portal-brand"><strong>AX-SCM</strong><span>SCM HQ</span></div><div className="portal-tools"><span className="portal-search">⌕ 수요, 공급, 구매, 예외 검색</span><span>● SCM 관리자</span></div></header>
+    <nav className="portal-nav" aria-label="SCM 업무 메뉴"><a href="/" title="홈"><svg className="ax-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a><a href="/">☆ MY</a><span className="portal-nav-divider"></span>{menu.map(([href, label]) => <a className={href === `/${area}` ? "active" : ""} aria-current={href === `/${area}` ? "page" : undefined} href={href} key={href}>{label}</a>)}</nav>
     <div className="workspace">
       <aside className="sidebar"><div className="sidebar-title"><strong>{sidebarTitle}</strong><small>3개 그룹 · 8개 메뉴</small></div><section><h2>계획 운영</h2><a href="/">• 운영 개요</a><a href="/demand">• 수요 예측</a><a href="/supply">• 공급 계획</a></section><section><h2>관제·분석</h2><a href="/purchase">• 구매 관제</a><a href="/exceptions">• 예외 관리</a><a href="/kpis">• KPI 추적</a></section><section><h2>운영 관리</h2><a href="/administration">• 관리 설정</a><span>• 감사 이력</span></section></aside>
       <section className="content">
