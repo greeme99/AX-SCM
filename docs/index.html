@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AX-SCM | Supply Chain Control Tower &amp; S&amp;OP (Interactive Demo)</title>
+  <style>
+    :root {
+      --navy: #1B2A4A;
+      --navy-dark: #13203A;
+      --navy-light: #263B66;
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --blue: #2563EB;
+      --blue-bg: #EFF6FF;
+      --teal: #0D9488;
+      --teal-bg: #F0FDFA;
+      --green: #16A34A;
+      --green-bg: #F0FDF4;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --gray: #6B7280;
+      --gray-bg: #F3F4F6;
+      --purple: #7C3AED;
+      --purple-bg: #F5F3FF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    .top-header {
+      background: var(--navy); color: #fff; height: 52px; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand strong { font-size: 17px; letter-spacing: 0.3px; }
+    .brand .sub { font-size: 12px; color: #CBD5E1; }
+    .demo-pill {
+      font-size: 11px; font-weight: 600; color: #DDD6FE;
+      border: 1px solid #A78BFA; background: rgba(124, 58, 237, 0.22);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .top-tools { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #E2E8F0; }
+    .search-box {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 6px; color: #fff; padding: 5px 10px; font-size: 13px; width: 220px;
+    }
+    .search-box::placeholder { color: #CBD5E1; }
+    .mod-nav {
+      background: var(--navy-dark); color: #CBD5E1; height: 40px; padding: 0 20px;
+      display: flex; align-items: center; gap: 4px; overflow-x: auto;
+    }
+    .mod-nav button {
+      background: transparent; border: none; color: #CBD5E1;
+      padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+    }
+    .mod-nav button:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .mod-nav button.active { background: var(--blue); color: #fff; font-weight: 600; }
+
+    .shell { display: flex; min-height: calc(100vh - 92px); }
+    .sidebar {
+      width: 240px; flex-shrink: 0; background: var(--surface);
+      border-right: 1px solid var(--border); padding: 16px 12px;
+    }
+    .sidebar-head { padding: 0 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .sidebar-head strong { display: block; font-size: 15px; color: var(--navy); }
+    .sidebar-head small { font-size: 12px; color: var(--muted); }
+    .side-group { margin-bottom: 14px; }
+    .side-group h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); padding: 0 8px 6px; }
+    .side-item {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; background: transparent; border: none; text-align: left;
+      padding: 7px 10px; border-radius: 6px; font-size: 13px; color: var(--text); cursor: pointer;
+    }
+    .side-item:hover { background: var(--bg); }
+    .side-item.active { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
+    .side-tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--gray-bg); color: var(--gray); }
+    .side-item.active .side-tag { background: #DBEAFE; color: var(--blue); }
+
+    .canvas { flex: 1; padding: 20px 24px 40px; max-width: 1440px; width: 100%; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .page-head h1 { font-size: 20px; font-weight: 600; color: var(--navy); }
+    .page-head p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .banner {
+      display: none; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px;
+      font-size: 13px; border: 1px solid; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .banner.show { display: flex; }
+    .banner.info { background: var(--blue-bg); border-color: #BFDBFE; color: #1E40AF; }
+    .banner.success { background: var(--green-bg); border-color: #BBF7D0; color: #166534; }
+    .banner.warn { background: var(--amber-bg); border-color: #FDE68A; color: #92400E; }
+    .banner button { background: transparent; border: none; font-size: 16px; cursor: pointer; color: inherit; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi-card .label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .kpi-card .val { font-size: 24px; font-weight: 700; margin-top: 6px; color: var(--navy); }
+    .kpi-card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+    .panel-head h2 { font-size: 16px; font-weight: 600; color: var(--navy); }
+    .panel-head .hint { font-size: 12px; color: var(--muted); }
+
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .b-blue { background: var(--blue-bg); color: var(--blue); }
+    .b-teal { background: var(--teal-bg); color: var(--teal); }
+    .b-green { background: var(--green-bg); color: var(--green); }
+    .b-red { background: var(--red-bg); color: var(--red); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-gray { background: var(--gray-bg); color: var(--gray); }
+    .b-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #C4B5FD; }
+
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #F8FAFC; color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+    tr:hover td { background: #F8FAFC; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 130px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .field input, .field select { padding: 6px 9px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px; font-family: inherit; }
+    .sop-input { width: 84px; padding: 4px 6px; border: 1px solid #CBD5E1; border-radius: 5px; font-size: 13px; text-align: right; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .sidebar { width: 200px; }
+    }
+    @media (max-width: 780px) {
+      .sidebar { display: none; }
+      .search-box { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="brand">
+      <strong>AX-SCM</strong>
+      <span class="sub">Supply Chain Control Tower · S&amp;OP · Inventory &amp; Purchase Risk</span>
+      <span class="demo-pill">Static Demo · ADR-025</span>
+    </div>
+    <div class="top-tools">
+      <input id="globalSearch" class="search-box" type="search" placeholder="⌕ 품목, 공급사, 발주, 리스크 검색" />
+      <span>S&amp;OP 사이클: <strong class="num">2026-12</strong></span>
+    </div>
+  </header>
+
+  <nav class="mod-nav" aria-label="SCM 업무 메뉴">
+    <button class="active" data-view="overview">Control Tower</button>
+    <button data-view="sop">S&amp;OP 수요·공급 합의</button>
+    <button data-view="inventory">재고 · 출하 KPI</button>
+    <button data-view="purchase">구매 · 공급사 관제</button>
+    <button data-view="risk">리스크 · 액션 트래킹</button>
+  </nav>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <strong>AX-SCM Control Tower</strong>
+        <small>Demand · Supply · Risk 통합</small>
+      </div>
+      <div class="side-group">
+        <h3>관제 · S&amp;OP</h3>
+        <button class="side-item active" data-view="overview"><span>• Control Tower</span><span class="side-tag">KPI</span></button>
+        <button class="side-item" data-view="sop"><span>• S&amp;OP 수요·공급</span><span class="side-tag">Event</span></button>
+      </div>
+      <div class="side-group">
+        <h3>재고 · 구매 · 리스크</h3>
+        <button class="side-item" data-view="inventory"><span>• 재고 · 출하 KPI</span><span class="side-tag">DOS</span></button>
+        <button class="side-item" data-view="purchase"><span>• 구매 · 공급사 관제</span><span class="side-tag">LT</span></button>
+        <button class="side-item" data-view="risk"><span>• 이슈 · 액션 트래킹</span><span class="side-tag">Risk</span></button>
+      </div>
+    </aside>
+
+    <main class="canvas">
+      <div id="banner" class="banner" role="alert">
+        <span id="bannerText"></span>
+        <button onclick="hideBanner()" aria-label="닫기">×</button>
+      </div>
+
+      <!-- 1. CONTROL TOWER OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="page-head">
+          <div>
+            <h1>SCM Control Tower — 전사 공급망 종합 관제</h1>
+            <p>수요예측(Demand) · 공급계획(Supply) · 재고/출하 · 구매 리스크 및 ADR-025 MDM 품목 캐시 연동</p>
+          </div>
+          <button class="btn btn-blue" onclick="switchView('sop')">S&amp;OP 합의·승인 화면 →</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="label"><span>정시완납률 (OTIF)</span><span class="badge b-green">목표 ≥ 95%</span></div>
+            <div class="val num">96.8%</div>
+            <div class="sub">전월 대비 +1.2%p (출하 184건 기준)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label"><span>수요 충족률 (Fill Rate)</span><span class="badge b-blue" id="kpiFillBadge">안정</span></div>
+            <div class="val num" id="kpiFill">97.4%</div>
+            <div class="sub">S&amp;OP 공급계획 대비 수요충족</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label"><span>평균 재고일수 (DIO)</span><span class="badge b-teal">적정 24~30d</span></div>
+            <div class="val num" id="kpiDio">26.4일</div>
+            <div class="sub">결품 위험 품목 <strong id="kpiRiskItems">2건</strong></div>
+          </div>
+          <div class="kpi-card">
+            <div class="label"><span>미결 공급망 리스크</span><span class="badge b-red" id="kpiRiskBadge">긴급 1건</span></div>
+            <div class="val num" id="kpiOpenRisks">3건</div>
+            <div class="sub">액션 트래킹 진행 중</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>향후 6개월 수요(Forecast) vs 공급(Supply) 밸런스</h2>
+              <span class="hint">파랑: 수요예측 · 초록: 공급계획 (S&amp;OP 탭에서 실시간 변경)</span>
+            </div>
+            <svg id="sopSvg" viewBox="0 0 520 220" width="100%" height="220" aria-label="수요 대 공급 밸런스 차트"></svg>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>MDM 기준정보 캐시 연동 현황 (ADR-025)</h2>
+              <span class="badge b-green">GET /mdm-items 동기화됨</span>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>품목코드</th><th>품목명</th><th>상태</th><th>최근 동기화 이벤트</th></tr></thead>
+                <tbody>
+                  <tr><td class="num"><strong>PRD-E2E-001</strong></td><td>산업용 제어모듈 v1</td><td><span class="badge b-green">ACTIVE</span></td><td><code>mdm.item.updated.v1</code></td></tr>
+                  <tr><td class="num"><strong>SEMI-E2E-001</strong></td><td>메인 PCB 어셈블리</td><td><span class="badge b-green">ACTIVE</span></td><td><code>mdm.item.updated.v1</code></td></tr>
+                  <tr><td class="num"><strong>RM-E2E-001</strong></td><td>MCU 제어 칩셋 32-bit</td><td><span class="badge b-green">ACTIVE</span></td><td><code>mdm.item.updated.v1</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. S&OP DEMAND & SUPPLY -->
+      <section id="view-sop" class="view">
+        <div class="page-head">
+          <div>
+            <h1>S&amp;OP 수요·공급 합의 계획 (C4 Plan-to-Produce 기점)</h1>
+            <p>월별 수요예측·공급계획을 조정한 뒤 <strong>S&amp;OP 승인</strong>을 누르면 <code>com.ax.scm.sop.approved.v1</code> 이벤트가 FP&amp;MRP로 발행됩니다.</p>
+          </div>
+          <button class="btn btn-green" onclick="approveSop()">✓ S&amp;OP 합의 승인 &amp; 이벤트 발행</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>월별 S&amp;OP 수요·공급 테이블 (단위: EA)</h2>
+            <span id="sopStatusBadge" class="badge b-amber">합의 검토 중 (DRAFT)</span>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>대상 월</th><th>수요예측 (Demand)</th><th>공급계획 (Supply)</th><th>과부족 (Gap)</th><th>충족률</th><th>판정</th></tr>
+              </thead>
+              <tbody id="sopTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INVENTORY & SHIPMENT KPI -->
+      <section id="view-inventory" class="view">
+        <div class="page-head">
+          <div>
+            <h1>재고 · 출하 KPI 및 결품 위험 관제</h1>
+            <p>일평균 소요량 대비 재고일수(DOS)를 계산하고 안전재고 미달 품목에 대해 긴급 보충 발주를 요청할 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>품목코드</th><th>품목명</th><th>현재고</th><th>안전재고</th><th>일평균 소요</th><th>재고일수(DOS)</th><th>상태</th><th>조치</th></tr></thead>
+              <tbody id="invTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PURCHASE & SUPPLIER CONTROL -->
+      <section id="view-purchase" class="view">
+        <div class="page-head">
+          <div>
+            <h1>구매 발주 · 공급사 리드타임 관제</h1>
+            <p>주요 원자재 발주 진행률, 예상 납기 지연(Lead Time Drift), 공급사 리스크 등급 모니터링</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>발주번호</th><th>공급사</th><th>품목</th><th>발주수량</th><th>표준 LT / 예상 LT</th><th>리스크 등급</th><th>상태</th></tr></thead>
+              <tbody>
+                <tr><td class="num">PO-2026-0811</td><td>코리아세미콘 (Tier 1)</td><td class="num">RM-E2E-001 MCU 칩셋</td><td class="num">2,000 EA</td><td class="num">14d / <strong style="color:var(--red)">21d (+7d)</strong></td><td><span class="badge b-red">HIGH</span></td><td><span class="badge b-amber">DELAY_ALERT</span></td></tr>
+                <tr><td class="num">PO-2026-0814</td><td>세진정밀 (Tier 1)</td><td class="num">RM-HSG-01 방열 하우징</td><td class="num">1,000 EA</td><td class="num">7d / 7d</td><td><span class="badge b-green">LOW</span></td><td><span class="badge b-blue">IN_TRANSIT</span></td></tr>
+                <tr><td class="num">PO-2026-0819</td><td>태광전자부품 (Tier 2)</td><td class="num">RM-CAP-10 커패시터</td><td class="num">20,000 EA</td><td class="num">5d / 6d (+1d)</td><td><span class="badge b-amber">MEDIUM</span></td><td><span class="badge b-blue">CONFIRMED</span></td></tr>
+                <tr><td class="num">PO-2026-0822</td><td>한성PCB (Tier 1)</td><td class="num">SEMI-E2E-001 메인PCB</td><td class="num">800 EA</td><td class="num">5d / 5d</td><td><span class="badge b-green">LOW</span></td><td><span class="badge b-green">DELIVERED</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. RISK & ACTION TRACKING -->
+      <section id="view-risk" class="view">
+        <div class="page-head">
+          <div>
+            <h1>공급망 이슈 · 리스크 · 액션 트래킹</h1>
+            <p>결품·리드타임 지연·물류 차질 리스크를 등록하고 담당자별 대응 액션을 추적합니다.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>신규 리스크 / 액션 등록</h2></div>
+          <form id="riskForm" class="form-row">
+            <div class="field"><label>심각도</label><select id="fRiskSev"><option value="CRITICAL">CRITICAL</option><option value="HIGH" selected>HIGH</option><option value="MEDIUM">MEDIUM</option></select></div>
+            <div class="field"><label>영역</label><select id="fRiskCat"><option value="공급/리드타임">공급/리드타임</option><option value="재고/결품">재고/결품</option><option value="물류/운송">물류/운송</option></select></div>
+            <div class="field" style="flex:1;min-width:220px;"><label>이슈 및 대응 계획 *</label><input id="fRiskTitle" placeholder="예: MCU 칩셋 대체 공급사 2차 물량 확보" required /></div>
+            <div class="field"><label>담당자</label><input id="fRiskOwner" value="구매기획팀" /></div>
+            <button type="submit" class="btn btn-primary">+ 등록</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>심각도</th><th>영역</th><th>이슈 / 대응 액션</th><th>담당자</th><th>상태</th><th>처리</th></tr></thead>
+              <tbody id="riskTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // AX-SCM 정적 데모 상태 및 S&OP/재고/리스크 인터랙션
+    const state = {
+      sopApproved: false,
+      sop: [
+        { month: "2026-12", demand: 5000, supply: 4850 },
+        { month: "2027-01", demand: 5400, supply: 5400 },
+        { month: "2027-02", demand: 5800, supply: 5500 },
+        { month: "2027-03", demand: 6100, supply: 6100 },
+        { month: "2027-04", demand: 5900, supply: 6000 },
+        { month: "2027-05", demand: 6300, supply: 6250 }
+      ],
+      inventory: [
+        { code: "RM-E2E-001", name: "MCU 제어 칩셋 32-bit", qty: 480, safety: 600, daily: 85 },
+        { code: "SEMI-E2E-001", name: "메인 PCB 어셈블리", qty: 420, safety: 200, daily: 45 },
+        { code: "RM-HSG-01", name: "알루미늄 방열 하우징", qty: 260, safety: 300, daily: 42 },
+        { code: "RM-CAP-10", name: "적층 세라믹 커패시터", qty: 18500, safety: 5000, daily: 520 },
+        { code: "PRD-E2E-001", name: "산업용 제어모듈 v1 (완제품)", qty: 920, safety: 400, daily: 38 }
+      ],
+      risks: [
+        { id: "RSK-2026-014", sev: "CRITICAL", cat: "공급/리드타임", title: "MCU 칩셋(RM-E2E-001) 리드타임 +7일 지연 → 항공 특송 전환 협의", owner: "구매팀", status: "OPEN" },
+        { id: "RSK-2026-015", sev: "HIGH", cat: "재고/결품", title: "방열 하우징(RM-HSG-01) 안전재고 하회 → 긴급 분할납품 요청", owner: "자재관리팀", status: "IN_PROGRESS" },
+        { id: "RSK-2026-016", sev: "MEDIUM", cat: "물류/운송", title: "12월 연말 부산항 선복 혼잡 대비 선적 3일 조기 확정", owner: "물류팀", status: "OPEN" },
+        { id: "RSK-2026-011", sev: "LOW", cat: "재고/결품", title: "커패시터 과잉재고(35일치) 차월 발주량 15% 조정 완료", owner: "SCM팀", status: "CLOSED" }
+      ]
+    };
+
+    function showBanner(type, text) {
+      const el = document.getElementById("banner");
+      el.className = "banner show " + type;
+      document.getElementById("bannerText").textContent = text;
+    }
+    function hideBanner() { document.getElementById("banner").classList.remove("show"); }
+
+    function switchView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + id).classList.add("active");
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === id));
+      if (id === "overview") renderOverview();
+    }
+    document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+    document.getElementById("globalSearch").addEventListener("input", () => { renderInventory(); renderRisks(); });
+
+    function renderOverview() {
+      const totD = state.sop.reduce((a, b) => a + b.demand, 0);
+      const totS = state.sop.reduce((a, b) => a + b.supply, 0);
+      const fill = Math.min(100, Math.round((totS / Math.max(1, totD)) * 1000) / 10);
+      document.getElementById("kpiFill").textContent = fill + "%";
+      document.getElementById("kpiRiskItems").textContent = state.inventory.filter(i => i.qty < i.safety).length + "건";
+      document.getElementById("kpiOpenRisks").textContent = state.risks.filter(r => r.status !== "CLOSED").length + "건";
+
+      const svg = document.getElementById("sopSvg");
+      let bars = "";
+      state.sop.forEach((r, i) => {
+        const x = 40 + i * 78;
+        const hD = (r.demand / 7000) * 150;
+        const hS = (r.supply / 7000) * 150;
+        bars += `
+          <rect x="${x}" y="${180 - hD}" width="24" height="${hD}" rx="3" fill="#2563EB" opacity="0.88"/>
+          <rect x="${x + 28}" y="${180 - hS}" width="24" height="${hS}" rx="3" fill="${r.supply < r.demand ? "#D97706" : "#16A34A"}" opacity="0.88"/>
+          <text x="${x + 26}" y="198" text-anchor="middle" font-size="11" fill="#64748B">${r.month.slice(2)}</text>`;
+      });
+      svg.innerHTML = `<line x1="28" y1="180" x2="505" y2="180" stroke="#CBD5E1"/>${bars}`;
+    }
+
+    function renderSop() {
+      document.getElementById("sopTbody").innerHTML = state.sop.map((r, i) => {
+        const gap = r.supply - r.demand;
+        const rate = Math.round((r.supply / Math.max(1, r.demand)) * 1000) / 10;
+        const badge = gap < 0 ? '<span class="badge b-amber">공급부족</span>' : '<span class="badge b-green">균형</span>';
+        return `<tr>
+          <td class="num"><strong>${r.month}</strong></td>
+          <td><input class="sop-input num" type="number" step="100" value="${r.demand}" onchange="updateSop(${i},'demand',this.value)"/></td>
+          <td><input class="sop-input num" type="number" step="100" value="${r.supply}" onchange="updateSop(${i},'supply',this.value)"/></td>
+          <td class="num" style="color:${gap < 0 ? "var(--red)" : "var(--green)"};font-weight:600;">${gap >= 0 ? "+" : ""}${gap.toLocaleString()}</td>
+          <td class="num">${rate}%</td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join("");
+    }
+    function updateSop(i, k, v) {
+      state.sop[i][k] = Math.max(0, Number(v) || 0);
+      state.sopApproved = false;
+      const b = document.getElementById("sopStatusBadge");
+      b.className = "badge b-amber"; b.textContent = "수정됨 — 재승인 필요";
+      renderSop(); renderOverview();
+    }
+    function approveSop() {
+      state.sopApproved = true;
+      const b = document.getElementById("sopStatusBadge");
+      b.className = "badge b-green"; b.textContent = "승인 완료 (APPROVED)";
+      showBanner("success", "2026-12 S&OP 계획이 승인되어 com.ax.scm.sop.approved.v1 이벤트가 AX-FP&MRP로 발행되었습니다.");
+    }
+
+    function renderInventory() {
+      const q = (document.getElementById("globalSearch").value || "").toLowerCase();
+      document.getElementById("invTbody").innerHTML = state.inventory
+        .filter(i => !q || (i.code + i.name).toLowerCase().includes(q))
+        .map((it, idx) => {
+          const dos = (it.qty / Math.max(1, it.daily)).toFixed(1);
+          const low = it.qty < it.safety;
+          return `<tr>
+            <td class="num"><strong>${it.code}</strong></td><td>${it.name}</td>
+            <td class="num"><strong>${it.qty.toLocaleString()}</strong></td>
+            <td class="num">${it.safety.toLocaleString()}</td>
+            <td class="num">${it.daily} EA/일</td>
+            <td class="num">${dos} 일</td>
+            <td>${low ? '<span class="badge b-red">결품위험</span>' : '<span class="badge b-green">정상</span>'}</td>
+            <td>${low ? `<button class="btn btn-blue" onclick="replenish(${idx})">긴급 보충 +300</button>` : "-"}</td>
+          </tr>`;
+        }).join("");
+    }
+    function replenish(idx) {
+      state.inventory[idx].qty += 300;
+      renderInventory(); renderOverview();
+      showBanner("success", `${state.inventory[idx].code} 긴급 보충(+300 EA) 요청이 반영되었습니다.`);
+    }
+
+    function renderRisks() {
+      const q = (document.getElementById("globalSearch").value || "").toLowerCase();
+      const sevMap = { CRITICAL: "b-red", HIGH: "b-amber", MEDIUM: "b-blue", LOW: "b-gray" };
+      const stMap = { OPEN: "b-amber", IN_PROGRESS: "b-blue", CLOSED: "b-green" };
+      document.getElementById("riskTbody").innerHTML = state.risks
+        .filter(r => !q || (r.id + r.title + r.owner).toLowerCase().includes(q))
+        .map((r, i) => `<tr>
+          <td class="num"><strong>${r.id}</strong></td>
+          <td><span class="badge ${sevMap[r.sev] || "b-gray"}">${r.sev}</span></td>
+          <td>${r.cat}</td><td>${r.title}</td><td>${r.owner}</td>
+          <td><span class="badge ${stMap[r.status] || "b-gray"}">${r.status}</span></td>
+          <td>${r.status !== "CLOSED" ? `<button class="btn" onclick="closeRisk(${i})">완료</button>` : "-"}</td>
+        </tr>`).join("");
+    }
+    function closeRisk(i) {
+      state.risks[i].status = "CLOSED";
+      renderRisks(); renderOverview();
+      showBanner("success", `${state.risks[i].id} 대응 액션이 완료 처리되었습니다.`);
+    }
+    document.getElementById("riskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = "RSK-2026-" + String(17 + state.risks.length).padStart(3, "0");
+      state.risks.unshift({
+        id,
+        sev: document.getElementById("fRiskSev").value,
+        cat: document.getElementById("fRiskCat").value,
+        title: document.getElementById("fRiskTitle").value.trim(),
+        owner: document.getElementById("fRiskOwner").value.trim() || "SCM팀",
+        status: "OPEN"
+      });
+      document.getElementById("fRiskTitle").value = "";
+      renderRisks(); renderOverview();
+      showBanner("success", `신규 공급망 리스크 ${id}가 등록되었습니다.`);
+    });
+
+    renderOverview(); renderSop(); renderInventory(); renderRisks();
+  </script>
+</body>
+</html>
