@@ -1,5 +1,7 @@
 // AX-SCM MDM 품목 이벤트 수신 및 로컬 참조 캐시 컨트롤러를 제공한다(ADR-025).
-// ponytail: SCM API에 PrismaService가 아직 미연결 상태이므로 인메모리 캐시로 시작하고, DB 계층 연결 시 scm.item_references로 승격한다.
+// ponytail: SCM API에 PrismaService가 아직 미연결 상태이므로 파일 영속 캐시(SCM_MDM_CACHE_FILE)로 재기동 유실을 막고, DB 계층 연결 시 scm.item_references로 승격한다.
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { Body, Controller, Get, Headers, HttpCode, Post, UnauthorizedException } from "@nestjs/common";
 
 interface MdmItemRef {
@@ -16,8 +18,13 @@ interface MdmItemRef {
 @Controller("internal/events")
 export class MdmSyncController {
   private readonly expectedSecret = process.env.INTERNAL_EVENT_SECRET?.trim() || "";
+  private readonly cacheFile = resolve(process.env.SCM_MDM_CACHE_FILE?.trim() || ".data/mdm-items.json");
   private readonly processed = new Set<string>();
   private readonly items = new Map<string, MdmItemRef>();
+
+  constructor() {
+    this.load();
+  }
 
   @Get("mdm-items")
   listSyncedItems() {
@@ -60,6 +67,7 @@ export class MdmSyncController {
       sourceUpdatedAt: eventTime,
     });
     this.processed.add(eventId);
+    this.save();
     return { applied: true, itemCode };
   }
 
@@ -85,7 +93,28 @@ export class MdmSyncController {
       existing.sourceUpdatedAt = String(event?.time ?? new Date().toISOString());
     }
     this.processed.add(eventId);
+    this.save();
     return { applied: true, itemCode };
+  }
+
+  private load(): void {
+    let raw: string;
+    try {
+      raw = readFileSync(this.cacheFile, "utf8");
+    } catch {
+      return; // 최초 기동: 캐시 파일 없음
+    }
+    const saved = JSON.parse(raw) as { items?: MdmItemRef[]; processed?: string[] };
+    for (const item of saved.items ?? []) this.items.set(item.itemCode, item);
+    for (const id of saved.processed ?? []) this.processed.add(id);
+  }
+
+  // 임시 파일 기록 후 rename으로 원자 교체한다. processed는 최근 1000건만 보존한다.
+  private save(): void {
+    mkdirSync(dirname(this.cacheFile), { recursive: true });
+    const tmp = `${this.cacheFile}.tmp`;
+    writeFileSync(tmp, JSON.stringify({ items: [...this.items.values()], processed: [...this.processed].slice(-1000) }));
+    renameSync(tmp, this.cacheFile);
   }
 
   private verifySecret(provided: string | undefined): void {
