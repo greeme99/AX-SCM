@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 
-V2_SAMPLE_PATH = Path(__file__).resolve().parents[3] / "sample data" / "SCM_Portal_v2_기능보완.xlsx"
+V2_SAMPLE_PATH = Path(__file__).resolve().parents[3] / "sample data" / "SCM_Portal_v2_기능보완.xlsx"
 HEADER_ROW = 3
 DATE_COLUMNS = {
     "기준일",
