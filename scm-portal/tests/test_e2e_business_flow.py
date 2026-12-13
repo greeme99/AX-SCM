@@ -49,7 +49,7 @@ class E2EBusinessFlowTest(unittest.TestCase):
                     "pages/16_operational_audit_log.py",
                 ]:
                     with self.subTest(page=page):
-                        app = AppTest.from_file(page)
+                        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / page))
                         app.run(timeout=30)
                         self.assertFalse(app.exception, list(app.exception))
 

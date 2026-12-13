@@ -3,6 +3,8 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+PORTAL_ROOT = Path(__file__).resolve().parents[1]
+
 
 PAGE_PATHS = [
     "app.py",
@@ -28,12 +30,12 @@ class PagesSmokeTest(unittest.TestCase):
     def test_main_pages_render_without_exceptions(self):
         for path in PAGE_PATHS:
             with self.subTest(path=path):
-                app = AppTest.from_file(path)
+                app = AppTest.from_file(str(PORTAL_ROOT / path))
                 app.run(timeout=30)
                 self.assertFalse(app.exception, list(app.exception))
 
     def test_shared_top_brand_bar_is_not_rendered(self):
-        app = AppTest.from_file("pages/02_demand_forecast.py")
+        app = AppTest.from_file(str(PORTAL_ROOT / "pages/02_demand_forecast.py"))
         app.run(timeout=30)
         self.assertFalse(app.exception, list(app.exception))
         body = str(app)

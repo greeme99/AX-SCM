@@ -288,16 +288,6 @@ def apply_portal_style() -> None:
             color: #aebbd6;
         }
 
-        .app-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: 1rem 1.1rem;
-            border-bottom: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.9);
-        }
-
         .app-tabs-standalone {
             min-height: 52px;
             margin: 0 -1.5rem 0.8rem;
