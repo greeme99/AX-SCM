@@ -1,0 +1,31 @@
+-- AX-SCM MDM 품목·거래처 기준정보 Projection 및 멱등 수신 테이블(MASTER_DATA_STANDARD PG 전환).
+CREATE SCHEMA IF NOT EXISTS "scm";
+
+CREATE TABLE IF NOT EXISTS "scm"."processed_events" (
+  "event_id" VARCHAR(100) PRIMARY KEY,
+  "event_type" VARCHAR(200) NOT NULL,
+  "processed_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "scm"."item_references" (
+  "mdm_item_id" UUID PRIMARY KEY,
+  "item_code" VARCHAR(50) NOT NULL UNIQUE,
+  "item_name" VARCHAR(200) NOT NULL,
+  "item_type" VARCHAR(30) NOT NULL DEFAULT 'PRODUCT',
+  "base_uom" VARCHAR(16) NOT NULL DEFAULT 'EA',
+  "status" VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+  "company_code" VARCHAR(32) NOT NULL DEFAULT 'AX',
+  "source_updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "scm"."partner_references" (
+  "mdm_partner_id" UUID PRIMARY KEY,
+  "partner_code" VARCHAR(50) NOT NULL UNIQUE,
+  "partner_name" VARCHAR(200) NOT NULL,
+  "roles" JSONB NOT NULL DEFAULT '[]'::jsonb,
+  "status" VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+  "company_code" VARCHAR(32) NOT NULL DEFAULT 'AX',
+  "source_updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
