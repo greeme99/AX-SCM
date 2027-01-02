@@ -67,12 +67,33 @@ export class SopController {
       this.logger.warn(`S&OP 이벤트 전달 실패 (${targetUrl}): ${relayStatus}`);
     }
 
+    const erpUrl = process.env.ERP_SOP_EVENT_URL?.trim();
+    let erpRelayStatus = "SKIPPED";
+    if (erpUrl) {
+      try {
+        const erpHeaders: Record<string, string> = { "Content-Type": "application/json", "X-Trace-Id": event.id };
+        const secret = process.env.INTERNAL_EVENT_SECRET?.trim();
+        if (secret) erpHeaders["x-internal-event-secret"] = secret;
+        const erpRes = await fetch(erpUrl, {
+          method: "POST",
+          headers: erpHeaders,
+          body: JSON.stringify(event),
+          signal: AbortSignal.timeout(8000),
+        });
+        erpRelayStatus = erpRes.ok ? "DELIVERED" : `HTTP_${erpRes.status}`;
+      } catch (err) {
+        erpRelayStatus = `ERROR:${err instanceof Error ? err.message : String(err)}`;
+        this.logger.warn(`ERP S&OP 이벤트 전달 실패 (${erpUrl}): ${erpRelayStatus}`);
+      }
+    }
+
     return {
       sopId,
       cycle: body.cycle,
       eventId: event.id,
       eventType: SCM_SOP_APPROVED,
       relayStatus,
+      erpRelayStatus,
       downstream,
     };
   }
