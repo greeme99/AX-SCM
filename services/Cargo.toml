@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/scm-core", "crates/ax-scm-api"]
+resolver = "2"

@@ -6,8 +6,8 @@ AX-SCM은 수요·공급 계획, 재고·출하 KPI, 구매·조달 통제 및 �
 
 | 항목 | 구성 |
 |---|---|
-| Backend API | `apps/api` (NestJS · TypeScript, `:4090`) |
-| Frontend Web | `apps/web` (Next.js · TypeScript, `:3009`) |
+| Backend API | `services/` (Rust Multi-Crate: `scm-core`, `ax-scm-api`, `:4090`, `STD-ARC-10`) · 레거시 `apps/api` 보관 |
+| Frontend Web | `apps/web` (Next.js · TypeScript, `:3009`, `STD-UI-10` `/guide` 3탭 적용) |
 | Database | 중앙 PostgreSQL(`:15432`) `axedp` 내 전용 스키마 `scm` |
 | Master Sync | MDM 품목(`scm.item_references`) 및 거래처(`scm.partner_references`) 실시간 이벤트 동기화 (`company_code = AX`) |
 
